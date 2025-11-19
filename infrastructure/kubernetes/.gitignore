@@ -1,0 +1,10 @@
+# Ignore actual secrets and config files
+secrets.yaml
+configmap.yaml
+
+# Ignore temporary files
+*.tmp
+*.bak
+
+# Ignore kubectl output
+*.log

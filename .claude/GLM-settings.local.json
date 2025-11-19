@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "Bash",
+      "Glob",
+      "Grep",
+      "Task",
+      "AskUserQuestion",
+      "mcp__*"
+    ],
+    "deny": [
+      "WebSearch",
+      "WebFetch",
+      "NotebookEdit",
+      "Skill",
+      "SlashCommand",
+      "BashOutput",
+      "KillShell",
+      "TodoWrite"
+    ],
+    "ask": []
+  },
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "91d25eeb35ad4dad83250d7d8f1eca93.PknX2pYJH37kfrwt",
+    "ANTHROPIC_BASE_URL": "https://api.z.ai/api/anthropic",
+    "API_TIMEOUT_MS": "3000000",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  }
+}

@@ -1,0 +1,201 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-factory-backend
+  namespace: rag-factory
+  labels:
+    app: rag-factory-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: rag-factory-backend
+  template:
+    metadata:
+      labels:
+        app: rag-factory-backend
+    spec:
+      containers:
+      - name: backend
+        image: your-registry/rag-factory-backend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        # ConfigMap values
+        - name: APP_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: APP_NAME
+        - name: APP_VERSION
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: APP_VERSION
+        - name: DEBUG
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: DEBUG
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: LOG_LEVEL
+        - name: POSTGRES_SERVER
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: POSTGRES_SERVER
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: POSTGRES_PORT
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: POSTGRES_DB
+        - name: STORAGE_BACKEND
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: STORAGE_BACKEND
+        - name: S3_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: S3_ENDPOINT
+        - name: S3_BUCKET
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: S3_BUCKET
+        - name: S3_REGION
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: S3_REGION
+        - name: EMBEDDING_PROVIDER
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: EMBEDDING_PROVIDER
+        - name: EMBEDDING_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: EMBEDDING_MODEL
+        - name: LLM_PROVIDER
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: LLM_PROVIDER
+        - name: LLM_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: LLM_MODEL
+        - name: ENABLE_MULTI_AGENT
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: ENABLE_MULTI_AGENT
+        - name: RATE_LIMIT_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: rag-factory-config
+              key: RATE_LIMIT_ENABLED
+        
+        # Secret values
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: POSTGRES_PASSWORD
+        - name: S3_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: S3_ACCESS_KEY
+        - name: S3_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: S3_SECRET_KEY
+        - name: GOOGLE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: GOOGLE_API_KEY
+              optional: true
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: OPENAI_API_KEY
+              optional: true
+        - name: ANTHROPIC_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: ANTHROPIC_API_KEY
+              optional: true
+        - name: CELERY_BROKER_URL
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: CELERY_BROKER_URL
+        - name: CELERY_RESULT_BACKEND
+          valueFrom:
+            secretKeyRef:
+              name: rag-factory-secrets
+              key: CELERY_RESULT_BACKEND
+        
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1000m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+        
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      
+      # Init container to wait for database
+      initContainers:
+      - name: wait-for-postgres
+        image: busybox:1.35
+        command:
+        - sh
+        - -c
+        - |
+          until nc -z postgres-service 5432; do
+            echo "Waiting for PostgreSQL..."
+            sleep 2
+          done
+          echo "PostgreSQL is ready!"

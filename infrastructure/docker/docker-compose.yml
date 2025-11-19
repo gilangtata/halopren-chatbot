@@ -1,0 +1,85 @@
+# ============================================================================
+# RAG Factory Template - Docker Compose Configuration
+# ============================================================================
+#
+# SERVICES:
+# - postgres: PostgreSQL database with pgvector for vector embeddings
+# - minio:    S3-compatible object storage for development
+#
+# BACKEND & CELERY:
+# - Run with Python venv (not in Docker)
+# - Use ./setup-venv.sh to setup virtual environment
+# - Use ./start-backend.sh to start FastAPI server
+# - Use ./start-celery.sh to start Celery workers
+#
+# USAGE:
+# - Start services: docker compose up -d
+# - Stop services:  docker compose down
+# ============================================================================
+
+services:
+  # ============================================================================
+  # PostgreSQL Database with pgvector for embeddings
+  # ============================================================================
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rag-factory-db
+    environment:
+      # Database credentials - override via .env file
+      POSTGRES_USER: ${POSTGRES_USER:-ragfactory}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragfactory}
+      POSTGRES_DB: ${POSTGRES_DB:-rag_factory_db}
+      # Optimize PostgreSQL for development
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-ragfactory} -d ${POSTGRES_DB:-rag_factory_db}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rag-factory-network
+    restart: unless-stopped
+
+  # ============================================================================
+  # MinIO - S3-compatible object storage (Development)
+  # ============================================================================
+  minio:
+    image: minio/minio:latest
+    container_name: rag-factory-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin123}
+      MINIO_BROWSER_REDIRECT_URL: http://localhost:9001
+    ports:
+      - "9000:9000"  # API
+      - "9001:9001"  # Console
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - rag-factory-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    name: rag-factory-postgres-data
+  minio_data:
+    name: rag-factory-minio-data
+
+networks:
+  rag-factory-network:
+    name: rag-factory-network

@@ -1,0 +1,1579 @@
+{
+	"info": {
+		"_postman_id": "rag-api-factory-collection",
+		"name": "RAG API Factory - Complete API Collection",
+		"description": "Comprehensive Postman collection for RAG API Factory endpoints. This collection includes all available APIs for document management, chat, conversations, projects, and platform configurations.\n\n## Authentication\nMost endpoints require API key authentication. Use the X-API-Key header or Authorization: Bearer <key>.\n\n## Base Configuration\n- Base URL: http://localhost:8000\n- API Prefix: /api/v1\n\n## Usage\n1. Start with Health Check endpoints to verify system status\n2. Create a project and generate API key\n3. Use the API key for authenticated endpoints\n4. Upload documents and test RAG functionality",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "apiKey",
+			"value": "",
+			"type": "string",
+			"description": "Your API key for authentication"
+		},
+		{
+			"key": "projectId",
+			"value": "",
+			"type": "string",
+			"description": "Project ID for project-specific endpoints"
+		},
+		{
+			"key": "conversationId",
+			"value": "",
+			"type": "string",
+			"description": "Conversation ID for chat endpoints"
+		},
+		{
+			"key": "documentId",
+			"value": "",
+			"type": "string",
+			"description": "Document ID for document operations"
+		},
+		{
+			"key": "keyId",
+			"value": "",
+			"type": "string",
+			"description": "API Key ID for key management"
+		}
+	],
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "value",
+				"value": "{{apiKey}}",
+				"type": "string"
+			},
+			{
+				"key": "key",
+				"value": "X-API-Key",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Auto-set Authorization header if apiKey is provided",
+					"if (pm.variables.get('apiKey') && pm.variables.get('apiKey') !== '') {",
+					"    pm.request.headers.add({",
+					"        key: 'X-API-Key',",
+					"        value: pm.variables.get('apiKey')",
+					"    });",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Log response details for debugging",
+					"console.log('Response:', pm.response.code, pm.response.text());",
+					"",
+					"// Auto-extract IDs from responses",
+					"try {",
+					"    const jsonData = pm.response.json();",
+					"    ",
+					"    // Extract project ID",
+					"    if (jsonData.id && !isNaN(jsonData.id) && pm.request.url.path.includes('projects')) {",
+					"        pm.variables.set('projectId', jsonData.id.toString());",
+					"        console.log('Set projectId:', jsonData.id);",
+					"    }",
+					"    ",
+					"    // Extract conversation ID",
+					"    if (jsonData.conversation_id) {",
+					"        pm.variables.set('conversationId', jsonData.conversation_id);",
+					"        console.log('Set conversationId:', jsonData.conversation_id);",
+					"    }",
+					"    ",
+					"    // Extract document ID",
+					"    if (jsonData.id && pm.request.url.path.includes('documents')) {",
+					"        pm.variables.set('documentId', jsonData.id.toString());",
+					"        console.log('Set documentId:', jsonData.id);",
+					"    }",
+					"    ",
+					"    // Extract API Key ID",
+					"    if (jsonData.id && pm.request.url.path.includes('api-keys')) {",
+					"        pm.variables.set('keyId', jsonData.id.toString());",
+					"        console.log('Set keyId:', jsonData.id);",
+					"    }",
+					"    ",
+					"} catch (e) {",
+					"    console.log('Could not parse JSON response');",
+					"}"
+				]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "Health Checks",
+			"description": "System health and monitoring endpoints (no authentication required)",
+			"item": [
+				{
+					"name": "Comprehensive Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Complete system health check including database, storage, LLM service, and Celery workers"
+					}
+				},
+				{
+					"name": "Database Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health/database",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health",
+								"database"
+							]
+						}
+					}
+				},
+				{
+					"name": "Storage Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health/storage",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health",
+								"storage"
+							]
+						}
+					}
+				},
+				{
+					"name": "LLM Service Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health/llm",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health",
+								"llm"
+							]
+						}
+					}
+				},
+				{
+					"name": "Celery Workers Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health/celery",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health",
+								"celery"
+							]
+						}
+					}
+				},
+				{
+					"name": "System Metrics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/metrics",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"metrics"
+							]
+						}
+					}
+				},
+				{
+					"name": "Rate Limit Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/rate-limit-stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"rate-limit-stats"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Project Management",
+			"description": "Create and manage projects",
+			"item": [
+				{
+					"name": "Create Project",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"My RAG Project\",\n  \"description\": \"A project for testing RAG functionality\",\n  \"slug\": \"my-rag-project\",\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.variables.set('projectId', jsonData.id.toString());",
+									"    console.log('Project created with ID:', jsonData.id);",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "List Projects",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects?include_inactive=false&page=1&page_size=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects"
+							],
+							"query": [
+								{
+									"key": "include_inactive",
+									"value": "false",
+									"description": "Include inactive projects in response"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number for pagination"
+								},
+								{
+									"key": "page_size",
+									"value": "20",
+									"description": "Number of items per page (max: 100)"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Project",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Project",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Project Name\",\n  \"description\": \"Updated project description\",\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Project Configuration",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"config\": {\n    \"chunk_size\": 1000,\n    \"chunk_overlap\": 100,\n    \"embedding_model\": \"sentence-transformers/all-MiniLM-L6-v2\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/config",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"config"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Project Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/stats/overview",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"stats",
+								"overview"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Project",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "API Key Management",
+			"description": "Create and manage API keys for projects",
+			"item": [
+				{
+					"name": "Create API Key",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Production API Key\",\n  \"description\": \"API key for production usage\",\n  \"expires_at\": \"2024-12-31T23:59:59Z\",\n  \"rate_limit_override\": 100\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/api-keys",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"api-keys"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.variables.set('keyId', jsonData.id.toString());",
+									"    // Store the actual API key (this is only shown once!)",
+									"    if (jsonData.key) {",
+									"        pm.variables.set('apiKey', jsonData.key);",
+									"        console.log('API Key created (save this key):', jsonData.key);",
+									"    }",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "List API Keys",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/api-keys?include_inactive=true",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"api-keys"
+							],
+							"query": [
+								{
+									"key": "include_inactive",
+									"value": "true",
+									"description": "Include inactive API keys"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get API Key",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/api-keys/{{keyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"api-keys",
+								"{{keyId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update API Key",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated API Key Name\",\n  \"description\": \"Updated description\",\n  \"is_active\": true,\n  \"rate_limit_override\": 50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/api-keys/{{keyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"api-keys",
+								"{{keyId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete API Key",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/api-keys/{{keyId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"api-keys",
+								"{{keyId}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Document Management",
+			"description": "Upload, process, and manage documents",
+			"item": [
+				{
+					"name": "Upload Document",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": [],
+									"description": "PDF file to upload (max 50MB)"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/upload?project_id={{projectId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"upload"
+							],
+							"query": [
+								{
+									"key": "project_id",
+									"value": "{{projectId}}",
+									"description": "Project ID to upload document to (required)"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.variables.set('documentId', jsonData.id.toString());",
+									"    console.log('Document uploaded with ID:', jsonData.id);",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "List Documents",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents?status=completed&project_id={{projectId}}&page=1&page_size=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "completed",
+									"description": "Filter by status: pending|processing|completed|failed|deleted"
+								},
+								{
+									"key": "project_id",
+									"value": "{{projectId}}",
+									"description": "Filter by project ID"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number"
+								},
+								{
+									"key": "page_size",
+									"value": "20",
+									"description": "Items per page"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Document",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/{{documentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{documentId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Document Metadata",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Document Title\",\n  \"author\": \"Author Name\",\n  \"subject\": \"Document Subject\",\n  \"metadata\": {\n    \"tags\": [\"important\", \"reference\"],\n    \"category\": \"documentation\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/{{documentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{documentId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Process Document",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"chunk_size\": 750,\n  \"chunk_overlap\": 75,\n  \"chunking_strategy\": \"semantic\",\n  \"embedding_model\": \"sentence-transformers/all-MiniLM-L6-v2\",\n  \"batch_size\": 32\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/{{documentId}}/process",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{documentId}}",
+								"process"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Processing Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/{{documentId}}/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{documentId}}",
+								"status"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Document Chunks",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/{{documentId}}/chunks?limit=100",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{documentId}}",
+								"chunks"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "100",
+									"description": "Maximum number of chunks to return (max: 1000)"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Semantic Search",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"How to reset password\",\n  \"top_k\": 5,\n  \"document_id\": {{documentId}},\n  \"min_similarity\": 0.7\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/search",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"search"
+							]
+						}
+					}
+				},
+				{
+					"name": "Download Document",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/{{documentId}}/download",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{documentId}}",
+								"download"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Document Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/stats/overview",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"stats",
+								"overview"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Document",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/documents/{{documentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{documentId}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Chat & RAG",
+			"description": "Chat with the RAG system and get AI responses",
+			"item": [
+				{
+					"name": "Chat with RAG System",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"How do I reset my password?\",\n  \"conversation_id\": \"{{conversationId}}\",\n  \"stream\": false,\n  \"top_k\": 5,\n  \"similarity_threshold\": 0.7,\n  \"temperature\": 0.7,\n  \"max_tokens\": 1000\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/chat",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"chat"
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    if (jsonData.conversation_id) {",
+									"        pm.variables.set('conversationId', jsonData.conversation_id);",
+									"        console.log('Conversation ID:', jsonData.conversation_id);",
+									"    }",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Stream Chat Response (SSE)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "text/event-stream"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"Tell me about the features of this system\",\n  \"conversation_id\": \"{{conversationId}}\",\n  \"stream\": true,\n  \"top_k\": 5,\n  \"similarity_threshold\": 0.7,\n  \"temperature\": 0.7,\n  \"max_tokens\": 1000\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/chat",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"chat"
+							]
+						}
+					}
+				},
+				{
+					"name": "Chat Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/chat/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"chat",
+								"health"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Conversation Management",
+			"description": "Manage conversation history and metadata",
+			"item": [
+				{
+					"name": "Get Conversation",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"conversations",
+								"{{conversationId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Conversation History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/history?limit=10&include_context=false",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"conversations",
+								"{{conversationId}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Number of messages to return (1-100)"
+								},
+								{
+									"key": "include_context",
+									"value": "false",
+									"description": "Include retrieved context in response"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Conversation Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/stats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"conversations",
+								"{{conversationId}}",
+								"stats"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Conversation Metadata",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"metadata\": {\n    \"user_id\": \"user123\",\n    \"session_type\": \"support\",\n    \"tags\": [\"important\", \"followup\"]\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"conversations",
+								"{{conversationId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Conversation Title",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Password Reset Support Conversation\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/title",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"conversations",
+								"{{conversationId}}",
+								"title"
+							]
+						}
+					}
+				},
+				{
+					"name": "Clear Conversation History",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"keep_last_n\": 0\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"conversations",
+								"{{conversationId}}",
+								"history"
+							]
+						}
+					}
+				},
+				{
+					"name": "Archive Conversation",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/archive",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"conversations",
+								"{{conversationId}}",
+								"archive"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Project Conversations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/conversations/projects/{{projectId}}?platform=api&is_active=true&page=1&page_size=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"conversations",
+								"projects",
+								"{{projectId}}"
+							],
+							"query": [
+								{
+									"key": "platform",
+									"value": "api",
+									"description": "Filter by platform: telegram|whatsapp|api|web"
+								},
+								{
+									"key": "is_active",
+									"value": "true",
+									"description": "Filter active/inactive conversations"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number"
+								},
+								{
+									"key": "page_size",
+									"value": "20",
+									"description": "Items per page"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Platform Configuration",
+			"description": "Configure Telegram and WhatsApp integrations",
+			"item": [
+				{
+					"name": "Configure Telegram Bot",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bot_token\": \"YOUR_BOT_TOKEN_HERE\",\n  \"webhook_secret\": \"your_webhook_secret_here\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms/telegram",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms",
+								"telegram"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Telegram Configuration",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bot_token\": \"UPDATED_BOT_TOKEN\",\n  \"webhook_secret\": \"updated_webhook_secret\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms/telegram",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms",
+								"telegram"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Telegram Configuration",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms/telegram",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms",
+								"telegram"
+							]
+						}
+					}
+				},
+				{
+					"name": "Remove Telegram Configuration",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms/telegram",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms",
+								"telegram"
+							]
+						}
+					}
+				},
+				{
+					"name": "Check Telegram Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms/telegram/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms",
+								"telegram",
+								"health"
+							]
+						}
+					}
+				},
+				{
+					"name": "Configure WhatsApp",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"phone_number_id\": \"your_phone_number_id\",\n  \"access_token\": \"your_access_token\",\n  \"webhook_secret\": \"your_webhook_secret\",\n  \"verify_token\": \"your_verify_token\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms/whatsapp",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms",
+								"whatsapp"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get WhatsApp Configuration",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms/whatsapp",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms",
+								"whatsapp"
+							]
+						}
+					}
+				},
+				{
+					"name": "Remove WhatsApp Configuration",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms/whatsapp",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms",
+								"whatsapp"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Platform Configurations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/platforms",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"projects",
+								"{{projectId}}",
+								"platforms"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Webhooks",
+			"description": "Webhook endpoints for platform integrations (no authentication required)",
+			"item": [
+				{
+					"name": "Telegram Webhook",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-Telegram-Bot-Api-Secret-Token",
+								"value": "your_webhook_secret",
+								"description": "Secret token configured in Telegram bot settings"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"update_id\": 123456789,\n  \"message\": {\n    \"message_id\": 1,\n    \"from\": {\n      \"id\": 123456789,\n      \"is_bot\": false,\n      \"first_name\": \"User\",\n      \"username\": \"username\",\n      \"language_code\": \"en\"\n    },\n    \"chat\": {\n      \"id\": 123456789,\n      \"first_name\": \"User\",\n      \"username\": \"username\",\n      \"type\": \"private\"\n    },\n    \"date\": 1640995200,\n    \"text\": \"Hello bot!\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/webhooks/telegram/{{projectId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"webhooks",
+								"telegram",
+								"{{projectId}}"
+							]
+						},
+						"description": "Receives updates from Telegram bot"
+					}
+				},
+				{
+					"name": "WhatsApp Webhook Verification",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/webhooks/whatsapp/{{projectId}}?hub.mode=subscribe&hub.challenge=CHALLENGE_STRING&hub.verify_token=YOUR_VERIFY_TOKEN",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"webhooks",
+								"whatsapp",
+								"{{projectId}}"
+							],
+							"query": [
+								{
+									"key": "hub.mode",
+									"value": "subscribe",
+									"description": "WhatsApp webhook verification mode"
+								},
+								{
+									"key": "hub.challenge",
+									"value": "CHALLENGE_STRING",
+									"description": "Challenge string from WhatsApp"
+								},
+								{
+									"key": "hub.verify_token",
+									"value": "YOUR_VERIFY_TOKEN",
+									"description": "Your verification token"
+								}
+							]
+						},
+						"description": "WhatsApp webhook endpoint verification (returns challenge)"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// WhatsApp webhook verification should return the challenge string",
+									"if (pm.response.code === 200) {",
+									"    console.log('WhatsApp webhook verification successful');",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "WhatsApp Webhook",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"object\": \"page\",\n  \"entry\": [\n    {\n      \"id\": \"PAGE_ID\",\n      \"time\": 1640995200,\n      \"messaging\": [\n        {\n          \"sender\": {\n            \"id\": \"USER_ID\"\n          },\n          \"recipient\": {\n            \"id\": \"PAGE_ID\"\n          },\n          \"timestamp\": 1640995200,\n          \"message\": {\n            \"mid\": \"mESSAGE_ID\",\n            \"text\": \"Hello\"\n          }\n        }\n      ]\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/webhooks/whatsapp/{{projectId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"webhooks",
+								"whatsapp",
+								"{{projectId}}"
+							]
+						},
+						"description": "Receives messages from WhatsApp (not fully implemented yet)"
+					}
+				}
+			]
+		}
+	]
+}
